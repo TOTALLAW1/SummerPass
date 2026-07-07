@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUMMER PASS — Free North County SD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#1B6B76;
+    --teal-dark:#123F47;
+    --coral:#FF6B4A;
+    --sand:#F2E8D5;
+    --ink:#16232E;
+    --lemon:#F4C430;
+    --card:#FFFDF8;
+    --line:#D9CBA9;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--sand);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  a{color:inherit;}
+
+  /* ---------- Header ---------- */
+  header{
+    background:var(--ink);
+    color:var(--sand);
+    padding:28px 20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    right:-40px;top:-40px;
+    width:160px;height:160px;
+    background:radial-gradient(circle, var(--coral) 0%, transparent 70%);
+    opacity:.5;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--lemon);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    font-size:44px;
+    line-height:.95;
+    margin:0 0 8px;
+    letter-spacing:.01em;
+    text-transform:uppercase;
+  }
+  h1 span{color:var(--coral);}
+  header p{
+    margin:0;
+    max-width:520px;
+    font-size:14.5px;
+    line-height:1.5;
+    color:#D8D0BC;
+  }
+  @media(max-width:420px){
+    header{padding:20px 16px 18px;}
+    h1{font-size:32px;}
+    header p{font-size:13.5px;}
+  }
+
+  /* ---------- Sticky filter bar ---------- */
+  .filterbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--sand);
+    border-bottom:3px solid var(--ink);
+    padding:14px 16px 12px;
+  }
+  @media(max-width:420px){
+    .filterbar{padding:10px 16px 10px;}
+    .chip-row{margin-bottom:9px;}
+  }
+  .filter-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--teal-dark);
+    margin:0 0 7px 2px;
+    font-weight:600;
+  }
+  .chip-row{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:none;
+    margin-bottom:12px;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+    margin-left:-16px;
+    margin-right:-16px;
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip-row:last-of-type{margin-bottom:8px;}
+  .chip{
+    flex:0 0 auto;
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 14px;
+    min-height:40px;
+    display:flex;
+    align-items:center;
+    border-radius:999px;
+    border:2px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:transform .1s ease;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    scroll-snap-align:start;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.cat.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .chip.micro.active{background:var(--coral);border-color:var(--coral);color:#fff;}
+  .chip .n{opacity:.6;font-size:11.5px;margin-left:3px;}
+
+  .searchwrap{display:flex;align-items:center;gap:8px;}
+  #search{
+    flex:1;
+    font-family:'Work Sans',sans-serif;
+    font-size:16px;
+    padding:11px 12px;
+    border:2px solid var(--ink);
+    border-radius:10px;
+    background:#fff;
+    outline:none;
+    min-height:44px;
+  }
+  #search:focus{border-color:var(--teal);}
+  #clearall{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    background:none;
+    border:2px solid var(--ink);
+    border-radius:10px;
+    padding:9px 12px;
+    min-height:44px;
+    cursor:pointer;
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- Results meta ---------- */
+  .meta{
+    padding:14px 20px 4px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--teal-dark);
+  }
+
+  /* ---------- Card grid ---------- */
+  .grid{
+    padding:10px 16px calc(30px + env(safe-area-inset-bottom));
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  @media(min-width:640px){
+    .grid{grid-template-columns:1fr 1fr;gap:14px;}
+  }
+  @media(min-width:980px){
+    .grid{grid-template-columns:1fr 1fr 1fr;}
+  }
+
+  .ticket{
+    position:relative;
+    display:flex;
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .ticket .main{
+    flex:1;
+    padding:13px 12px 13px 14px;
+    min-width:0;
+  }
+  .ticket .stub{
+    width:64px;
+    flex:0 0 64px;
+    background:var(--teal);
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:8px 4px;
+    position:relative;
+    border-left:2px dashed rgba(255,255,255,.6);
+  }
+  .ticket .stub::before,.ticket .stub::after{
+    content:"";
+    position:absolute;
+    left:-9px;
+    width:18px;height:18px;
+    background:var(--sand);
+    border-radius:50%;
+  }
+  .ticket .stub::before{top:-9px;}
+  .ticket .stub::after{bottom:-9px;}
+  .ticket .stub .icon{font-size:22px;line-height:1;margin-bottom:4px;}
+  .ticket .stub .mon{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    opacity:.9;
+  }
+  .ticket .stub .day{
+    font-family:'Anton',sans-serif;
+    font-size:24px;
+    line-height:1;
+  }
+  .ticket.cat-music .stub{background:var(--teal);}
+  .ticket.cat-movies .stub{background:#3B4E63;}
+  .ticket.cat-cars .stub{background:var(--coral);}
+  .ticket.cat-food .stub{background:#7A8C3E;}
+  .ticket.cat-arts .stub{background:#9C5A8F;}
+  .ticket.cat-outdoors .stub{background:#2A8FA0;}
+
+  .ticket h3{
+    font-family:'Work Sans',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    margin:0 0 4px;
+    line-height:1.25;
+  }
+  .ticket .sub{
+    font-size:12.5px;
+    color:#4B5A63;
+    margin:0 0 8px;
+    line-height:1.4;
+  }
+  .tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+  .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:3px 7px;
+    border-radius:5px;
+    background:var(--sand);
+    border:1px solid var(--line);
+    color:var(--teal-dark);
+  }
+  .tag.warn{background:#FCE9C7;border-color:#E0B655;color:#7A5A10;}
+  .ticket a.linkbtn{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--coral);
+    text-decoration:none;
+    border-bottom:1px solid var(--coral);
+    padding:6px 0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @media(max-width:420px){
+    .ticket h3{font-size:15px;}
+    .ticket .sub{font-size:12px;}
+  }
+  .empty{
+    padding:40px 20px;
+    text-align:center;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--teal-dark);
+    font-size:13px;
+  }
+  footer{
+    padding:20px 20px 10px;
+    font-size:11.5px;
+    color:#7A7360;
+    font-family:'JetBrains Mono',monospace;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">North County San Diego · Summer 2026</div>
+  <h1>Summer <span>Pass</span></h1>
+  <p>Every free thing happening around North County this summer — tap a category, then narrow it down by what you're actually into. All free, all real links.</p>
+</header>
+
+<div class="filterbar">
+  <div class="filter-label">Category</div>
+  <div class="chip-row" id="catRow"></div>
+  <div class="filter-label" id="microLabel">Narrow it down</div>
+  <div class="chip-row" id="microRow"></div>
+  <div class="searchwrap">
+    <input id="search" type="text" placeholder="Search title, city, band, movie...">
+    <button id="clearall">RESET</button>
+  </div>
+</div>
+
+<div class="meta" id="meta"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none;">Nothing matches that combo — hit RESET and try again.</div>
+
+<footer>
+  ⚠ = date/location found in one source but not double-confirmed — check the link before you go.<br>
+  "Recurring" events run on a weekly/monthly schedule rather than a single date — check the link for exact upcoming dates.<br>
+  Always double check times/lineups on the source site — outdoor event schedules shift.
+</footer>
+
+<script>
+const CATS = [
+  {key:'all',label:'All',icon:'✨'},
+  {key:'music',label:'Music',icon:'🎵'},
+  {key:'movies',label:'Movies',icon:'🎬'},
+  {key:'cars',label:'Cars',icon:'🚗'},
+  {key:'food',label:'Food/Markets',icon:'🍉'},
+  {key:'arts',label:'Arts/Fairs',icon:'🎨'},
+  {key:'outdoors',label:'Outdoors',icon:'🌊'},
+];
+
+const EVENTS = [
+// ---------------- TWILIGHT IN THE PARK (Balboa Park) ----------------
+{title:"San Diego City Guard Band",date:"2026-06-16",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Concert Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"The Memphis Soul Revue of SD",date:"2026-06-17",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Soul/R&B",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Full Strength",date:"2026-06-18",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Dance/Pop",url:"https://balboapark.org/twilight-concerts/"},
+{title:"American Flyboys Band",date:"2026-06-23",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Jazz/Swing",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Summer Breeze SD",date:"2026-06-24",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Yacht Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"The Tourmaliners",date:"2026-06-25",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Surf Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"8 Track Highway",date:"2026-06-30",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Classic Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Mixtape SD",date:"2026-07-01",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Variety/Mixed",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Navy Band Southwest Wind Ensemble",date:"2026-07-02",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Concert Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Julia Sage and The Bad Hombres",date:"2026-07-07",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Latin/Americana",url:"https://balboapark.org/twilight-concerts/"},
+{title:"The Marcia Forman Band",date:"2026-07-08",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Jazz/Swing",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Bill Dutton and the Rockin Jazz Big Band",date:"2026-07-09",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Jazz/Big Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Oasiz (Oasis Tribute)",date:"2026-07-14",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Rock Tribute",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Pomerado Community Band",date:"2026-07-15",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Concert Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Pretending Chrissie (Pretenders Tribute)",date:"2026-07-16",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Rock Tribute",url:"https://balboapark.org/twilight-concerts/"},
+{title:"San Diego Jazz Orchestra",date:"2026-07-21",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Jazz",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Latin Sol",date:"2026-07-22",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Latin/Funk",url:"https://balboapark.org/twilight-concerts/"},
+{title:"3 Car Garage",date:"2026-07-23",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Classic Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"That Beatles Cover Band",date:"2026-07-28",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Rock Tribute",url:"https://balboapark.org/twilight-concerts/"},
+{title:"SantanaWays (Santana Tribute)",date:"2026-07-29",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Rock Tribute",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Jack Attack Band",date:"2026-07-30",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Blues/Latin Soul",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Ginger Cowgirl",date:"2026-08-04",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Country",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Michael Sanchez",date:"2026-08-05",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Variety/Oldies",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Matchbox Twenty Too",date:"2026-08-06",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Rock Tribute",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Captain Morgan-Lee and The Village of K.O.R.E.",date:"2026-08-11",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Variety",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Back Pocket Whiskey Fellas",date:"2026-08-12",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Roots/Folk Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"The Moonlight Serenade Orchestra",date:"2026-08-13",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Big Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"San Diego Concert Band",date:"2026-08-18",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Concert Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"New Catillacs",date:"2026-08-19",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Classic Rock",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Charlie Chavez y su Afrotruko",date:"2026-08-20",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Latin/Salsa",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Mariachi Continental de San Diego",date:"2026-08-25",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Mariachi",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Coronado Concert Band",date:"2026-08-26",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Concert Band",url:"https://balboapark.org/twilight-concerts/"},
+{title:"Bayou Brothers",date:"2026-08-27",time:"6:30–7:30pm",loc:"Spreckels Organ Pavilion",city:"Balboa Park",cat:"music",micro:"Zydeco/Cajun",url:"https://balboapark.org/twilight-concerts/"},
+
+// ---------------- SUMMER MOVIES IN THE PARK ----------------
+{title:"Hoppers",date:"2026-07-10",time:"Dusk (~8pm)",loc:"Bradley Park",city:"San Marcos",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf",warn:true},
+{title:"Lilo & Stitch",date:"2026-07-11",time:"Dusk (~8pm)",loc:"Dos Picos County Park",city:"Ramona",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"GOAT",date:"2026-07-11",time:"Dusk (~8pm)",loc:"Brengle Terrace Park Softball Fields",city:"Vista",cat:"movies",micro:"Sports/Drama",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Superman",date:"2026-07-11",time:"Dusk (~8pm)",loc:"Jess Martin County Park",city:"Julian",cat:"movies",micro:"Action/Superhero",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Zootopia 2",date:"2026-07-09",time:"Dusk",loc:"Fountain Parking Lot, State & Grand",city:"Carlsbad Village",cat:"movies",micro:"Animated/Family",url:"https://www.carlsbad-village.com/events/flicks-at-the-fountain"},
+{title:"Dreamer",date:"2026-07-17",time:"Dusk (~8pm)",loc:"San Dieguito County Park",city:"Del Mar",cat:"movies",micro:"Family/Drama",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Hoppers",date:"2026-07-17",time:"Dusk (~8pm)",loc:"Carmel Mountain Ranch Rec Center",city:"Carmel Mountain",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Beethoven",date:"2026-07-16",time:"Dusk",loc:"Fountain Parking Lot, State & Grand",city:"Carlsbad Village",cat:"movies",micro:"Family/Comedy",url:"https://www.carlsbad-village.com/events/flicks-at-the-fountain"},
+{title:"Aladdin",date:"2026-07-23",time:"Dusk",loc:"Fountain Parking Lot, State & Grand",city:"Carlsbad Village",cat:"movies",micro:"Animated/Family",url:"https://www.carlsbad-village.com/events/flicks-at-the-fountain"},
+{title:"Wall-E",date:"2026-07-25",time:"Dusk (~8pm)",loc:"Torrey Pines State Natural Reserve, South Beach Lot",city:"San Diego / Torrey Pines",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/events/categories/summer-movies-in-the-park/"},
+{title:"How to Train Your Dragon",date:"2026-07-30",time:"Dusk",loc:"Fountain Parking Lot, State & Grand",city:"Carlsbad Village",cat:"movies",micro:"Fantasy/Adventure",url:"https://www.carlsbad-village.com/events/flicks-at-the-fountain"},
+{title:"Hoppers",date:"2026-07-31",time:"Dusk (~8pm)",loc:"Fallbrook Community Center",city:"Fallbrook",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"The Game Plan",date:"2026-07-31",time:"Dusk (~8pm)",loc:"4S Ranch Sports Park",city:"4S Ranch",cat:"movies",micro:"Family/Comedy",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Sarah's Oil",date:"2026-08-01",time:"Dusk (~8pm)",loc:"Ocean Air Recreation Center",city:"Carmel Valley",cat:"movies",micro:"Family/Drama",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-June-8.pdf"},
+{title:"Monsters University",date:"2026-08-04",time:"Dusk (~8pm)",loc:"Adams County Park",city:"Valley Center",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Superman",date:"2026-08-06",time:"Dusk",loc:"Fountain Parking Lot, State & Grand",city:"Carlsbad Village",cat:"movies",micro:"Action/Superhero",url:"https://www.carlsbad-village.com/events/flicks-at-the-fountain"},
+{title:"GOAT",date:"2026-08-07",time:"Dusk (~8pm)",loc:"Los Peñasquitos Ranch House & Canyon Preserve",city:"Rancho Peñasquitos",cat:"movies",micro:"Sports/Drama",url:"https://www.summermoviesinthepark.com/events-grid/page/5/"},
+{title:"Movie TBD",date:"2026-08-08",time:"Dusk (check site)",loc:"Fletcher Cove Park",city:"Solana Beach",cat:"movies",micro:"TBD",url:"https://cityofsolanabeach.ca.gov/en/node/3572"},
+{title:"Superman",date:"2026-08-08",time:"Dusk (~8pm)",loc:"Buena Vista Ball Fields",city:"Vista",cat:"movies",micro:"Action/Superhero",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Zootopia 2",date:"2026-08-15",time:"Dusk (~8pm)",loc:"Horse Creek Ridge County Park",city:"Fallbrook",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Book of Life",date:"2026-08-22",time:"Dusk (~8pm)",loc:"Rancho Guajome Adobe",city:"Vista",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Shrek",date:"2026-08-22",time:"Dusk (~8pm)",loc:"Village View County Park",city:"Fallbrook",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Labyrinth",date:"2026-08-29",time:"Dusk (~8pm)",loc:"Felicita County Park",city:"Escondido",cat:"movies",micro:"Fantasy/Adventure",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"A Minecraft Movie",date:"2026-09-12",time:"Dusk (~8pm)",loc:"Stagecoach Community Park",city:"Carlsbad",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Zootopia 2",date:"2026-09-12",time:"Dusk (~8pm)",loc:"Brengle Terrace Park",city:"Vista",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Encanto",date:"2026-09-19",time:"Dusk (~8pm)",loc:"Collier County Park",city:"Ramona",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Book of Life",date:"2026-09-19",time:"Dusk (~8pm)",loc:"Rancho Guajome Adobe",city:"Vista",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Lilo & Stitch",date:"2026-09-25",time:"Dusk (~8pm)",loc:"Fallbrook Community Center",city:"Fallbrook",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Despicable Me 4",date:"2026-09-26",time:"Dusk (~8pm)",loc:"Pacific Highlands Ranch Recreation Center",city:"Pacific Highlands Ranch",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-June-8.pdf"},
+{title:"Dungeons & Dragons: Honor Among Thieves",date:"2026-09-26",time:"Dusk (~8pm)",loc:"Felicita County Park",city:"Escondido",cat:"movies",micro:"Fantasy/Adventure",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Toy Story 5",date:"2026-10-02",time:"Dusk (~7pm)",loc:"La Jolla Recreation Center",city:"La Jolla",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-June-8.pdf"},
+{title:"How to Train Your Dragon",date:"2026-10-17",time:"Dusk",loc:"Hellhole Canyon Preserve",city:"Valley Center",cat:"movies",micro:"Fantasy/Adventure",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Hocus Pocus",date:"2026-10-24",time:"Dusk",loc:"Live Oak County Park",city:"Fallbrook",cat:"movies",micro:"Horror/Comedy",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Coco",date:"2026-10-24",time:"Dusk",loc:"Felicita County Park",city:"Escondido",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf"},
+{title:"Monster House",date:"2026-10-24",time:"Dusk",loc:"Glen Park",city:"Encinitas",cat:"movies",micro:"Animated/Family",url:"https://www.summermoviesinthepark.com/wp-content/uploads/2026_SMITP_Schedule_Updated-May-13.26.pdf",warn:true},
+{title:"The Nightmare Before Christmas",date:"2026-10-24",time:"Dusk",loc:"Standley Park & Rec Center",city:"University City",cat:"movies",micro:"Fantasy/Horror-lite",url:"https://www.summermoviesinthepark.com/events-grid/page/11/"},
+
+// ---------------- FRONTWAVE ARENA SUMMER SERIES (Oceanside) ----------------
+{title:"Movie Night",date:"2026-07-07",time:"Gates 7pm · Movie 8pm",loc:"Frontwave Arena",city:"Oceanside",cat:"movies",micro:"Family/Movie Night",url:"https://www.frontwavearena.com/events-tickets/summer-series"},
+{title:"Cars & Coffee",date:"2026-07-19",time:"8–10am",loc:"Frontwave Arena Parking Lot",city:"Oceanside",cat:"cars",micro:"Cars & Coffee",url:"https://www.frontwavearena.com/events-tickets/summer-series"},
+{title:"Summer Concert",date:"2026-08-04",time:"5:30pm",loc:"Frontwave Arena",city:"Oceanside",cat:"music",micro:"Variety",url:"https://www.frontwavearena.com/events-tickets/summer-series"},
+{title:"Carnival",date:"2026-08-11",time:"3:30pm",loc:"Frontwave Arena",city:"Oceanside",cat:"arts",micro:"Carnival/Family Fun",url:"https://www.frontwavearena.com/events-tickets/summer-series"},
+
+// ---------------- TGIF CONCERTS IN THE PARKS (Carlsbad) ----------------
+{title:"Dance Dance Evolution",date:"2026-07-10",time:"Evening (check site)",loc:"Stagecoach Community Park",city:"Carlsbad",cat:"music",micro:"Dance/Pop",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"Harbor Party",date:"2026-07-17",time:"Evening (check site)",loc:"Stagecoach Community Park",city:"Carlsbad",cat:"music",micro:"Party Band/Variety",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"Sabrosas Latin Orchestra",date:"2026-07-24",time:"Evening (check site)",loc:"Calavera Hills Community Park",city:"Carlsbad",cat:"music",micro:"Latin/Salsa",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"90s Rockshow",date:"2026-07-31",time:"Evening (check site)",loc:"Calavera Hills Community Park",city:"Carlsbad",cat:"music",micro:"90s/Rock",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"B.I.G.",date:"2026-08-07",time:"Evening (check site)",loc:"Calavera Hills Community Park",city:"Carlsbad",cat:"music",micro:"Hip-Hop/R&B Tribute",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"FlashPants",date:"2026-08-14",time:"Evening (check site)",loc:"Alga Norte Community Park",city:"Carlsbad",cat:"music",micro:"Funk/Dance",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+{title:"Daring Greatly",date:"2026-08-21",time:"Evening (check site)",loc:"Alga Norte Community Park",city:"Carlsbad",cat:"music",micro:"Rock/Alternative",url:"https://www.carlsbadca.gov/departments/cultural-arts/performing-arts/tgif-concerts-in-the-parks"},
+
+// ---------------- MOONLIGHT BEACH CONCERTS (Encinitas) ----------------
+{title:"Mitchum Yacoub",date:"2026-07-12",time:"1–5pm",loc:"Moonlight Beach",city:"Encinitas",cat:"music",micro:"Acoustic/Singer-Songwriter",url:"https://www.encinitasca.gov/community/cultural-arts/concerts"},
+{title:"Slack Key ʻOhana",date:"2026-07-26",time:"1–5pm",loc:"Moonlight Beach",city:"Encinitas",cat:"music",micro:"Hawaiian/Island",url:"https://www.encinitasca.gov/community/cultural-arts/concerts"},
+{title:"ZB Savoy",date:"2026-08-09",time:"1–5pm (check site)",loc:"Moonlight Beach",city:"Encinitas",cat:"music",micro:"Variety",url:"https://www.encinitasca.gov/community/cultural-arts/concerts"},
+{title:"Sabrosas Latin Orchestra",date:"2026-08-23",time:"1–5pm (check site)",loc:"Moonlight Beach",city:"Encinitas",cat:"music",micro:"Latin/Salsa",url:"https://www.encinitasca.gov/community/cultural-arts/concerts"},
+
+// ---------------- ENCINITAS CRUISE NIGHT ----------------
+{title:"Cruise Night: The Linda Berry Band / Tower 7",date:"2026-07-16",time:"5:30–7:30pm",loc:"South Coast Hwy 101 (D St–K St)",city:"Encinitas",cat:"cars",micro:"Classic Cars + Live Music",url:"https://www.encinitas101.com/events"},
+{title:"Cruise Night: Blame Betty / The Linda Berry Band",date:"2026-08-20",time:"5:30–7:30pm",loc:"South Coast Hwy 101 (D St–K St)",city:"Encinitas",cat:"cars",micro:"Classic Cars + Live Music",url:"https://www.encinitas101.com/events"},
+
+// ---------------- ENCINITAS ART NIGHT ----------------
+{title:"Art Night Encinitas",date:"2026-08-15",time:"Evening (check site)",loc:"City Hall / Community Center / Library / Pacific View Arts Center",city:"Encinitas",cat:"arts",micro:"Art/Community",url:"https://www.encinitasca.gov/community/cultural-arts/art-night"},
+
+// ---------------- SUMMER TWILIGHT CONCERTS (Del Mar) ----------------
+{title:"Fat Paw / Back to the Garden",date:"2026-07-14",time:"Evening (check site)",loc:"Powerhouse Park",city:"Del Mar",cat:"music",micro:"Rock/Variety",url:"https://www.delmarfoundation.org/programs/twilight/"},
+{title:"Anthony Cullins Band / Steely Damned 2",date:"2026-07-28",time:"Evening (check site)",loc:"Powerhouse Park",city:"Del Mar",cat:"music",micro:"Rock/Steely Dan Tribute",url:"https://www.delmarfoundation.org/programs/twilight/"},
+{title:"Salt Papa / The Walrus",date:"2026-08-11",time:"Evening (check site)",loc:"Powerhouse Park",city:"Del Mar",cat:"music",micro:"Rock/Beatles Tribute",url:"https://www.delmarfoundation.org/programs/twilight/"},
+
+// ---------------- CONCERTS BY THE SEA (La Jolla) ----------------
+{title:"Detroit Underground",date:"2026-07-12",time:"Afternoon (check site)",loc:"Scripps Park",city:"La Jolla",cat:"music",micro:"Motown/Soul",url:"https://kiwanisclublajolla.org/event/concerts-by-the-sea/"},
+{title:"Abbey Road",date:"2026-07-19",time:"Afternoon (check site)",loc:"Scripps Park",city:"La Jolla",cat:"music",micro:"Beatles Tribute",url:"https://kiwanisclublajolla.org/event/concerts-by-the-sea/"},
+{title:"Springsteen Tribute",date:"2026-07-26",time:"Afternoon (check site)",loc:"Scripps Park",city:"La Jolla",cat:"music",micro:"Rock Tribute",url:"https://kiwanisclublajolla.org/event/concerts-by-the-sea/"},
+{title:"Jumping Jack Flash",date:"2026-08-02",time:"Afternoon (check site)",loc:"Scripps Park",city:"La Jolla",cat:"music",micro:"Rolling Stones Tribute",url:"https://kiwanisclublajolla.org/event/concerts-by-the-sea/"},
+
+// ---------------- SUNSET MARKET (Oceanside) ----------------
+{title:"Sunset Market: Audio Perdisco",date:"2026-07-09",time:"Evening (check site)",loc:"Pier View Way, west of Freeman St",city:"Oceanside",cat:"food",micro:"Market + Live Music",url:"https://www.mainstreetoceanside.com/sunset-market"},
+{title:"Sunset Market: 39 Fingers",date:"2026-07-16",time:"Evening (check site)",loc:"Pier View Way, west of Freeman St",city:"Oceanside",cat:"food",micro:"Market + Live Music",url:"https://www.mainstreetoceanside.com/sunset-market"},
+{title:"Sunset Market: Ascentials",date:"2026-07-23",time:"Evening (check site)",loc:"Pier View Way, west of Freeman St",city:"Oceanside",cat:"food",micro:"Market + Live Music",url:"https://www.mainstreetoceanside.com/sunset-market"},
+{title:"Sunset Market: Phil N the Blanks",date:"2026-07-30",time:"Evening (check site)",loc:"Pier View Way, west of Freeman St",city:"Oceanside",cat:"food",micro:"Market + Live Music",url:"https://www.mainstreetoceanside.com/sunset-market"},
+
+// ---------------- FIRST FRIDAY ART WALK (Oceanside) ----------------
+{title:"First Friday Oceanside Art Walk",date:"2026-08-07",time:"Evening (check site)",loc:"Artist Alley / Civic Center Library Plaza / Oceanside Museum of Art",city:"Oceanside",cat:"arts",micro:"Art Walk/Community",url:"https://www.oceansideartwalk.org/"},
+
+// ---------------- SUPER GIRL SURF PRO ----------------
+{title:"Super Girl Surf Pro Free Concert Series",date:"2026-08-21",time:"Aug 21–23, times vary",loc:"Oceanside Pier Amphitheater",city:"Oceanside",cat:"outdoors",micro:"Surf Event + Live Music",url:"https://supergirlsurfpro.com/free-concert-series/"},
+
+// ---------------- ESCONDIDO ----------------
+{title:"Escondido Street Festival (Spring)",date:"2026-05-17",time:"10am–6pm",loc:"Grand Ave (Escondido Blvd–Juniper St)",city:"Escondido",cat:"arts",micro:"Street Fair/Vendor Market",url:"https://www.downtownescondido.com/grand-avenue-festival"},
+{title:"Grand Avenue Festival (Fall)",date:"2026-10-18",time:"9am–5pm",loc:"Grand Ave (Escondido Blvd–Juniper St)",city:"Escondido",cat:"arts",micro:"Street Fair/Vendor Market",url:"https://escondidochamber.org/grand-avenue-festival/"},
+{title:"Cruisin' Grand",date:"2026-06-05",time:"4–9pm · Every Friday, May–Sept",loc:"West Grand Ave",city:"Escondido",cat:"cars",micro:"Classic Cars",url:"https://www.downtownescondido.com/",recurring:true},
+{title:"Escondido Certified Farmers' Market",date:"2026-06-02",time:"2:30pm–sunset · Every Tuesday",loc:"Juniper St & Grand Ave",city:"Escondido",cat:"food",micro:"Farmers Market",url:"https://www.downtownescondido.com/",recurring:true},
+{title:"Escondido Cars & Coffee",date:"2026-06-07",time:"8am · Every Sunday",loc:"Kit Carson Park",city:"Escondido",cat:"cars",micro:"Cars & Coffee",url:"https://www.sandiegoassociationofcarclubs.org/fulllistofevents",recurring:true},
+
+// ---------------- POWAY ----------------
+{title:"Poway Cruisers Cruise-In",date:"2026-07-04",time:"10:30am–1:30pm · 1st Saturday",loc:"12890 Gregg Ct",city:"Poway",cat:"cars",micro:"Cars & Coffee",url:"https://www.sandiegoassociationofcarclubs.org/fulllistofevents",recurring:true},
+
+// ---------------- ENCINITAS EXTRAS ----------------
+{title:"EcoFest Encinitas",date:"2026-06-28",time:"12–4pm",loc:"Encinitas Community Park",city:"Encinitas",cat:"arts",micro:"Environmental Fair",url:"https://www.ecofestencinitas.org/"},
+{title:"Leucadia Music Festival",date:"2026-06-27",time:"12–8pm",loc:"Leucadia Roadside Park",city:"Encinitas",cat:"music",micro:"Local Bands/Variety",url:"https://leucadia101.com/"},
+{title:"Encinitas Bazaar",date:"2026-06-06",time:"Sat & Sun, daytime",loc:"Hwy 101, south of Encinitas Blvd",city:"Encinitas",cat:"food",micro:"Market/Vendor",url:"https://visitencinitasca.com/",recurring:true},
+{title:"Leucadia Listening Lounge",date:"2026-06-02",time:"6–9pm · Every Tuesday",loc:"Haven Farm + Table",city:"Encinitas (Leucadia)",cat:"music",micro:"Live Local Music/Acoustic",url:"https://visitencinitasca.com/",recurring:true},
+
+// ---------------- BALBOA PARK ----------------
+{title:"Resident Free Days",date:"2026-07-07",time:"Check museum for hours",loc:"Various Balboa Park museums",city:"Balboa Park",cat:"arts",micro:"Museum/Culture",url:"https://balboapark.org/resident-free-days/",recurring:true},
+];
+
+// ---------- state ----------
+let activeCat = 'all';
+let activeMicros = new Set();
+let searchTerm = '';
+
+const catRow = document.getElementById('catRow');
+const microRow = document.getElementById('microRow');
+const microLabel = document.getElementById('microLabel');
+const grid = document.getElementById('grid');
+const meta = document.getElementById('meta');
+const emptyEl = document.getElementById('empty');
+const searchInput = document.getElementById('search');
+
+const monthShort = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function fmtDate(iso){
+  const [y,m,d] = iso.split('-').map(Number);
+  return {mon:monthShort[m-1], day:d};
+}
+
+function renderCatChips(){
+  catRow.innerHTML = '';
+  CATS.forEach(c=>{
+    const count = c.key==='all' ? EVENTS.length : EVENTS.filter(e=>e.cat===c.key).length;
+    const chip = document.createElement('div');
+    chip.className = 'chip cat' + (activeCat===c.key ? ' active':'');
+    chip.innerHTML = `${c.icon} ${c.label} <span class="n">${count}</span>`;
+    chip.onclick = () => {
+      activeCat = c.key;
+      activeMicros = new Set();
+      renderCatChips();
+      renderMicroChips();
+      renderGrid();
+    };
+    catRow.appendChild(chip);
+  });
+}
+
+function renderMicroChips(){
+  const pool = activeCat==='all' ? EVENTS : EVENTS.filter(e=>e.cat===activeCat);
+  const counts = {};
+  pool.forEach(e=>{ counts[e.micro] = (counts[e.micro]||0)+1; });
+  const micros = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+
+  if(micros.length===0){
+    microRow.innerHTML='';
+    microLabel.style.display='none';
+    return;
+  }
+  microLabel.style.display='block';
+  microLabel.textContent = activeCat==='all' ? 'Narrow it down (any category)' : 'Narrow it down';
+  microRow.innerHTML = '';
+  micros.forEach(m=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip micro' + (activeMicros.has(m) ? ' active':'');
+    chip.innerHTML = `${m} <span class="n">${counts[m]}</span>`;
+    chip.onclick = () => {
+      if(activeMicros.has(m)) activeMicros.delete(m);
+      else activeMicros.add(m);
+      renderMicroChips();
+      renderGrid();
+    };
+    microRow.appendChild(chip);
+  });
+}
+
+function renderGrid(){
+  let list = EVENTS.filter(e=>{
+    if(activeCat!=='all' && e.cat!==activeCat) return false;
+    if(activeMicros.size>0 && !activeMicros.has(e.micro)) return false;
+    if(searchTerm){
+      const hay = (e.title+' '+e.loc+' '+e.city+' '+e.micro).toLowerCase();
+      if(!hay.includes(searchTerm.toLowerCase())) return false;
+    }
+    return true;
+  });
+  list.sort((a,b)=> a.date.localeCompare(b.date));
+
+  meta.textContent = `Showing ${list.length} of ${EVENTS.length} free things`;
+  grid.innerHTML='';
+
+  if(list.length===0){
+    emptyEl.style.display='block';
+    return;
+  }
+  emptyEl.style.display='none';
+
+  const catIcon = {};
+  CATS.forEach(c=>catIcon[c.key]=c.icon);
+
+  list.forEach(e=>{
+    const {mon,day} = fmtDate(e.date);
+    const card = document.createElement('div');
+    card.className = 'ticket cat-'+e.cat;
+    card.innerHTML = `
+      <div class="main">
+        <h3>${e.title}</h3>
+        <div class="sub">${e.loc}, ${e.city} · ${e.time}</div>
+        <div class="tagrow">
+          <span class="tag">${e.micro}</span>
+          ${e.recurring ? '<span class="tag">Recurring</span>' : ''}
+          ${e.warn ? '<span class="tag warn">⚠ unconfirmed</span>' : ''}
+        </div>
+        <a class="linkbtn" href="${e.url}" target="_blank" rel="noopener">More info →</a>
+      </div>
+      <div class="stub">
+        <div class="icon">${catIcon[e.cat]}</div>
+        <div class="mon">${mon}</div>
+        <div class="day">${day}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+searchInput.addEventListener('input', (e)=>{
+  searchTerm = e.target.value;
+  renderGrid();
+});
+
+document.getElementById('clearall').onclick = () => {
+  activeCat='all';
+  activeMicros=new Set();
+  searchTerm='';
+  searchInput.value='';
+  renderCatChips();
+  renderMicroChips();
+  renderGrid();
+};
+
+renderCatChips();
+renderMicroChips();
+renderGrid();
+</script>
+</body>
+</html>
